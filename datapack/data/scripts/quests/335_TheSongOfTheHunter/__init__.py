@@ -156,7 +156,7 @@ Tor_requests_tospawn = {
     }
 
 #RewardsList Format- requestId : [item,quantity,rewardAmount]
-Tor_Rewards_1 = {
+Tor_Rewards = {
     3727 : [3769,40,2090],
     3728 : [3770,50,6340],
     3729 : [3771,50,9480],
@@ -177,9 +177,6 @@ Tor_Rewards_1 = {
     3744 : [3786,30,8320],
     3746 : [3788,1,27540],
     3747 : [3789,1,20560],
-    }
-
-Tor_Rewards_2 = {
     3749 : [3791,40,7250],
     3750 : [3792,50,7160],
     3751 : [3793,40,6580],
@@ -278,14 +275,10 @@ def AutoChat(npc,text) :
           sm = NpcSay(npc.getObjectId(), 0, npc.getNpcId(), text)
           pc.sendPacket(sm)
 
-def HasRequestCompleted(st,level) :
-    rewards = Tor_Rewards_1
-    if level == 2 :
-        rewards = Tor_Rewards_2
-    for req in rewards.keys() :
-        if st.getQuestItemsCount(req) :
-            if st.getQuestItemsCount(rewards[req][0]) >= rewards[req][1] :
-                return req
+def HasRequestCompleted(st) :
+    for req,(item,quantity,reward) in Tor_Rewards.iteritems() :
+        if st.getQuestItemsCount(req) and st.getQuestItemsCount(item) >= quantity :
+            return req
     return 0    
 
 class Quest (JQuest) :
@@ -449,34 +442,20 @@ class Quest (JQuest) :
         elif npcId == Tor :
             if not bracelet_1 and not bracelet_2 :
                 htmltext = "01"
-            elif bracelet_1 :
-                req = HasRequestCompleted(st,1)
-                if not st.getInt("hasTask") :
-                    if level >= 45 :
-                        if st.getQuestItemsCount(Test_Instructions_2) :
-                            htmltext = "04"
-                        else :
-                            htmltext = "05"
-                    else :
-                        htmltext = "02"
-                elif req :
-                    htmltext = "12"
-                    item,quantity,reward = Tor_Rewards_1[req]
-                    st.giveItems(Leaf_Pin,1)
-                    st.giveItems(57,reward)
-                    st.playSound("ItemSound.quest_middle")
-                    st.set("hasTask","0")
-                    st.takeItems(req,-1)
-                    st.takeItems(item,-1)
-                else :
-                    htmltext = "08"
-            elif bracelet_2 :
-                req = HasRequestCompleted(st,2)
-                if not st.getInt("hasTask") :
+            elif not st.getInt("hasTask") :
+                if bracelet_2 :
                     htmltext = "06"
-                elif req :
-                    htmltext = "13"
-                    item,quantity,reward = Tor_Rewards_2[req]
+                elif level < 45 :
+                    htmltext = "02"
+                elif st.getQuestItemsCount(Test_Instructions_2) :
+                    htmltext = "04"
+                else :
+                    htmltext = "05"
+            else :
+                req = HasRequestCompleted(st)
+                if req :
+                    htmltext = "13" if bracelet_2 else "12"
+                    item,quantity,reward = Tor_Rewards[req]
                     st.giveItems(Leaf_Pin,1)
                     st.giveItems(57,reward)
                     st.playSound("ItemSound.quest_middle")
@@ -535,40 +514,39 @@ class Quest (JQuest) :
                     st.addSpawn(5142,300000)
             elif npcId == Windsus and not st.getQuestItemsCount(3714) and rand < 10 :
                 st.addSpawn(5143,300000)
-        elif cond == 2 :
-            if instructions_2 :
-                if npcId in Level_2.keys() :
-                    item,amount,chance = Level_2[npcId]
-                    if rand < chance and st.getQuestItemsCount(item) < amount :
-                        st.giveItems(item,1)
-                        if st.getQuestItemsCount(item) >= amount :
-                            st.playSound("ItemSound.quest_middle")
-                        else :
-                            st.playSound("ItemSound.quest_itemget")
-                elif npcId == Tarlk_Bugbear_Warrior and rand < 10 :
-                    if st.getQuestItemsCount(3722) == 0 :
-                        st.addSpawn(5144,300000)
-                    elif st.getQuestItemsCount(3723) == 0 :
-                        st.addSpawn(5145,300000)
-                    elif st.getQuestItemsCount(3724) == 0 :
-                        st.addSpawn(5146,300000)
-                    elif st.getQuestItemsCount(3725) == 0 :
-                        st.addSpawn(5147,300000)
-                    elif st.getQuestItemsCount(3726) == 0 :
-                        st.addSpawn(5148,300000)
-            elif npcId in Tor_requests_1.keys() :
-                req,give,giveAmount,amount,chance = Tor_requests_1[npcId]
-                if rand < chance and st.getQuestItemsCount(req) and st.getQuestItemsCount(give) < amount :
-                    st.giveItems(give,eval(giveAmount))
-                    if st.getQuestItemsCount(give) >= amount :
+        elif cond == 2 and instructions_2 :
+            if npcId in Level_2.keys() :
+                item,amount,chance = Level_2[npcId]
+                if rand < chance and st.getQuestItemsCount(item) < amount :
+                    st.giveItems(item,1)
+                    if st.getQuestItemsCount(item) >= amount :
                         st.playSound("ItemSound.quest_middle")
                     else :
                         st.playSound("ItemSound.quest_itemget")
-                    if npcId in [5160,5164] and Rnd.get(2) :
-                        st.addSpawn(5150,300000)
-                        st.addSpawn(5150,300000)
-                        AutoChat(npc,"We will destroy the legacy of the ancient empire!")
-        elif cond == 3 :
+            elif npcId == Tarlk_Bugbear_Warrior and rand < 10 :
+                if st.getQuestItemsCount(3722) == 0 :
+                    st.addSpawn(5144,300000)
+                elif st.getQuestItemsCount(3723) == 0 :
+                    st.addSpawn(5145,300000)
+                elif st.getQuestItemsCount(3724) == 0 :
+                    st.addSpawn(5146,300000)
+                elif st.getQuestItemsCount(3725) == 0 :
+                    st.addSpawn(5147,300000)
+                elif st.getQuestItemsCount(3726) == 0 :
+                    st.addSpawn(5148,300000)
+        if cond in (2,3) and npcId in Tor_requests_1 :
+            req,give,giveAmount,amount,chance = Tor_requests_1[npcId]
+            if rand < chance and st.getQuestItemsCount(req) and st.getQuestItemsCount(give) < amount :
+                st.giveItems(give,eval(giveAmount))
+                if st.getQuestItemsCount(give) >= amount :
+                    st.playSound("ItemSound.quest_middle")
+                else :
+                    st.playSound("ItemSound.quest_itemget")
+                if npcId in [5160,5164] and Rnd.get(2) :
+                    st.addSpawn(5150,300000)
+                    st.addSpawn(5150,300000)
+                    AutoChat(npc,"We will destroy the legacy of the ancient empire!")
+        if cond == 3 :
             if npcId in Tor_requests_2.keys() :
                 req,give,amount,chance = Tor_requests_2[npcId]
                 if st.getQuestItemsCount(req) and st.getQuestItemsCount(give) < amount :
