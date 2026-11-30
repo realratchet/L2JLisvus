@@ -23,6 +23,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.sf.l2j.gameserver.model.L2Character;
 import net.sf.l2j.gameserver.model.L2Object;
 import net.sf.l2j.gameserver.model.L2Summon;
+import net.sf.l2j.gameserver.model.actor.instance.L2NpcInstance;
 import net.sf.l2j.gameserver.model.actor.instance.L2PcInstance;
 import net.sf.l2j.gameserver.util.Util;
 
@@ -143,13 +144,26 @@ public class CharKnownList extends ObjectKnownList
         }
 
         // Go through knownObjects
-    	Collection<L2Object> objs = getKnownObjects().values();
-        for (L2Object object: objs)
+        for (Map.Entry<Integer, L2Object> entry : getKnownObjects().entrySet())
         {
+            int objectId = entry.getKey();
+            L2Object object = entry.getValue();
+
+            if (object instanceof L2NpcInstance && objectId != object.getObjectId())
+            {
+                removeStaleNpc(objectId, object);
+                continue;
+            }
+
             // Remove all objects invisible or too far
             if (!object.isVisible() || !Util.checkIfInShortRadius(getDistanceToForgetObject(object), getActiveObject(), object, true))
                 removeKnownObject(object);
     	}
+    }
+
+    protected boolean removeStaleNpc(int objectId, L2Object object)
+    {
+        return getKnownObjects().remove(objectId, object);
     }
 
     // =========================================================

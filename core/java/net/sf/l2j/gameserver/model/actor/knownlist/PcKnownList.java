@@ -127,6 +127,16 @@ public class PcKnownList extends PlayableKnownList
 		return true;
 	}
 	
+	@Override
+	protected boolean removeStaleNpc(int objectId, L2Object object)
+	{
+		if (!super.removeStaleNpc(objectId, object))
+			return false;
+
+		getActiveChar().sendPacket(new DeleteObject(objectId));
+		return true;
+	}
+
 	// =========================================================
 	// Method - Private
 	

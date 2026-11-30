@@ -27,7 +27,12 @@ public class DeleteObject extends L2GameServerPacket
 
 	public DeleteObject(L2Object obj)
 	{
-		_objectId = obj.getObjectId();
+		this(obj.getObjectId());
+	}
+
+	public DeleteObject(int objectId)
+	{
+		_objectId = objectId;
 	}
 
 	@Override
