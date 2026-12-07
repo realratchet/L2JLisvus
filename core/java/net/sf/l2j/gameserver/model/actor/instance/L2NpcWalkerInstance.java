@@ -14,22 +14,14 @@
  */
 package net.sf.l2j.gameserver.model.actor.instance;
 
-import java.util.List;
 import java.util.Map;
 
 import net.sf.l2j.Config;
 import net.sf.l2j.gameserver.ai.L2CharacterAI;
 import net.sf.l2j.gameserver.ai.L2NpcWalkerAI;
 import net.sf.l2j.gameserver.model.L2Character;
-import net.sf.l2j.gameserver.model.L2World;
 import net.sf.l2j.gameserver.network.clientpackets.Say2;
-import net.sf.l2j.gameserver.network.serverpackets.ChangeMoveType;
-import net.sf.l2j.gameserver.network.serverpackets.CharMoveToLocation;
 import net.sf.l2j.gameserver.network.serverpackets.CreatureSay;
-import net.sf.l2j.gameserver.network.serverpackets.L2GameServerPacket;
-import net.sf.l2j.gameserver.network.serverpackets.MoveToPawn;
-import net.sf.l2j.gameserver.network.serverpackets.StopMove;
-import net.sf.l2j.gameserver.network.serverpackets.TeleportToLocation;
 import net.sf.l2j.gameserver.templates.L2NpcTemplate;
 
 /**
@@ -50,27 +42,6 @@ public class L2NpcWalkerInstance extends L2NpcInstance
     {
         super(objectId, template);
         setAI(initAI());
-    }
-
-    @Override
-    public void broadcastPacket(L2GameServerPacket packet)
-    {
-        if (!(packet instanceof CharMoveToLocation || packet instanceof MoveToPawn || packet instanceof StopMove
-                || packet instanceof ChangeMoveType || packet instanceof TeleportToLocation))
-        {
-            super.broadcastPacket(packet);
-            return;
-        }
-
-        List<L2PlayableInstance> playables = L2World.getInstance().getVisiblePlayable(this);
-        if (playables == null)
-            return;
-
-        for (L2PlayableInstance playable : playables)
-        {
-            if (playable instanceof L2PcInstance player && player.getKnownList().getKnownObjects().get(getObjectId()) == this)
-                player.sendPacket(packet);
-        }
     }
 
     @Override

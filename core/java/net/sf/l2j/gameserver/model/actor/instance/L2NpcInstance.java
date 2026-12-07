@@ -66,7 +66,10 @@ import net.sf.l2j.gameserver.model.zone.type.L2TownZone;
 import net.sf.l2j.gameserver.network.L2GameClient;
 import net.sf.l2j.gameserver.network.serverpackets.ActionFailed;
 import net.sf.l2j.gameserver.network.serverpackets.BuyList;
+import net.sf.l2j.gameserver.network.serverpackets.ChangeMoveType;
+import net.sf.l2j.gameserver.network.serverpackets.CharMoveToLocation;
 import net.sf.l2j.gameserver.network.serverpackets.InventoryUpdate;
+import net.sf.l2j.gameserver.network.serverpackets.L2GameServerPacket;
 import net.sf.l2j.gameserver.network.serverpackets.MagicSkillUse;
 import net.sf.l2j.gameserver.network.serverpackets.MoveToPawn;
 import net.sf.l2j.gameserver.network.serverpackets.MyTargetSelected;
@@ -76,7 +79,9 @@ import net.sf.l2j.gameserver.network.serverpackets.RadarControl;
 import net.sf.l2j.gameserver.network.serverpackets.ServerObjectInfo;
 import net.sf.l2j.gameserver.network.serverpackets.SocialAction;
 import net.sf.l2j.gameserver.network.serverpackets.StatusUpdate;
+import net.sf.l2j.gameserver.network.serverpackets.StopMove;
 import net.sf.l2j.gameserver.network.serverpackets.SystemMessage;
+import net.sf.l2j.gameserver.network.serverpackets.TeleportToLocation;
 import net.sf.l2j.gameserver.network.serverpackets.ValidateLocation;
 import net.sf.l2j.gameserver.skills.Stats;
 import net.sf.l2j.gameserver.taskmanager.DecayTaskManager;
@@ -400,6 +405,28 @@ public class L2NpcInstance extends L2Character
 	public boolean isQuestMonster()
 	{
 		return getTemplate().isQuestMonster;
+	}
+
+	@Override
+	public void broadcastPacket(L2GameServerPacket packet)
+	{
+		if (!(this instanceof L2Attackable || this instanceof L2NpcWalkerInstance)
+				|| !(packet instanceof CharMoveToLocation || packet instanceof MoveToPawn || packet instanceof StopMove
+						|| packet instanceof ChangeMoveType || packet instanceof TeleportToLocation))
+		{
+			super.broadcastPacket(packet);
+			return;
+		}
+
+		List<L2PlayableInstance> playables = L2World.getInstance().getVisiblePlayable(this);
+		if (playables == null)
+			return;
+
+		for (L2PlayableInstance playable : playables)
+		{
+			if (playable instanceof L2PcInstance player && player.getKnownList().getKnownObjects().get(getObjectId()) == this)
+				player.sendPacket(packet);
+		}
 	}
 	
 	/**
