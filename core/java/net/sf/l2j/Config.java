@@ -111,6 +111,7 @@ public final class Config
 	/** Game Server WebSocket listener for browser clients */
 	public static boolean GAME_WEBSOCKET_ENABLED;
 	public static int PORT_GAME_WEBSOCKET;
+	public static boolean GAME_WEBSOCKET_CF_RETRY;
 	/** Login Server port */
 	public static int PORT_LOGIN;
 	/** Login Server WebSocket listener for browser clients */
@@ -1359,6 +1360,7 @@ public final class Config
 			PORT_GAME = Integer.parseInt(serverSettings.getProperty("GameserverPort", "7777"));
 			GAME_WEBSOCKET_ENABLED = Boolean.parseBoolean(serverSettings.getProperty("GameserverWebSocketEnabled", "False"));
 			PORT_GAME_WEBSOCKET = Integer.parseInt(serverSettings.getProperty("GameserverWebSocketPort", "8777"));
+			GAME_WEBSOCKET_CF_RETRY = Boolean.parseBoolean(serverSettings.getProperty("GameserverWebSocketCFRetry", "True"));
 			WEBSOCKET_ALLOWED_ORIGINS = serverSettings.getProperty("WebSocketAllowedOrigins", "*");
 			WEBSOCKET_TRUSTED_PROXIES = serverSettings.getProperty("WebSocketTrustedProxies", "");
 			WEBSOCKET_REAL_IP_HEADER = serverSettings.getProperty("WebSocketRealIpHeader", "CF-Connecting-IP");
