@@ -30,6 +30,7 @@ import net.sf.l2j.gameserver.model.L2Skill.SkillTargetType;
 import net.sf.l2j.gameserver.model.Location;
 import net.sf.l2j.gameserver.model.actor.instance.L2PcInstance;
 import net.sf.l2j.gameserver.model.actor.instance.L2StaticObjectInstance;
+import net.sf.l2j.gameserver.model.holder.SkillUseHolder;
 import net.sf.l2j.gameserver.network.serverpackets.ActionFailed;
 import net.sf.l2j.gameserver.network.serverpackets.SystemMessage;
 
@@ -335,15 +336,28 @@ public class L2PlayerAI extends L2CharacterAI
 			return;
 		}
 
+		final SkillUseHolder requested = _actor.getActingPlayer().getCurrentSkill();
+		final boolean dontMove = requested != null && requested.getId() == skill.getId() && requested.getLevel() == skill.getLevel() && requested.isShiftPressed();
 		if (target != null)
 		{
-			if (maybeMoveToPawn(target, _actor.getMagicalAttackRange(skill)))
+			final int range = _actor.getMagicalAttackRange(skill);
+			if (dontMove)
+			{
+				if (checkIfMoveToPawn(target, range))
+				{
+					setIntention(AI_INTENTION_IDLE);
+					_actor.sendPacket(new SystemMessage(SystemMessage.TARGET_TOO_FAR));
+					clientActionFailed();
+					return;
+				}
+			}
+			else if (maybeMoveToPawn(target, range))
 			{
 				return;
 			}
 		}
 
-		if (skill.getHitTime() > 50)
+		if (dontMove || skill.getHitTime() > 50)
 		{
 			clientStopMoving(null);
 		}

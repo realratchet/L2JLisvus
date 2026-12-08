@@ -7933,21 +7933,6 @@ public final class L2PcInstance extends L2PlayableInstance
 					return;
 				}
 			}
-			
-			// Check if the target is in the skill cast range
-			if (dontMove)
-			{
-				// Calculate the distance between the L2PcInstance and the target
-				if ((skill.getCastRange() > 0) && !isInsideRadius(target, skill.getCastRange() + (int) getTemplate().collisionRadius, false, false))
-				{
-					// Send a System Message to the caster
-					sendPacket(new SystemMessage(SystemMessage.TARGET_TOO_FAR));
-					
-					// Send a Server->Client packet ActionFailed to the L2PcInstance
-					sendPacket(ActionFailed.STATIC_PACKET);
-					return;
-				}
-			}
 		}
 		else
 		{
@@ -7960,6 +7945,13 @@ public final class L2PcInstance extends L2PlayableInstance
 			}
 		}
 		
+		if (dontMove && getAI().checkIfMoveToPawn(target, getMagicalAttackRange(skill)))
+		{
+			sendPacket(new SystemMessage(SystemMessage.TARGET_TOO_FAR));
+			sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+
 		// Check if the skill is Spoil type and if the target isn't already spoiled
 		if (sklType == SkillType.SPOIL)
 		{
