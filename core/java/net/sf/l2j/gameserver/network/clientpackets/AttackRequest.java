@@ -14,6 +14,7 @@
  */
 package net.sf.l2j.gameserver.network.clientpackets;
 
+import net.sf.l2j.gameserver.model.L2Character;
 import net.sf.l2j.gameserver.model.L2Object;
 import net.sf.l2j.gameserver.model.L2World;
 import net.sf.l2j.gameserver.model.actor.instance.L2PcInstance;
@@ -34,8 +35,7 @@ public class AttackRequest extends L2GameClientPacket
 	private int _originY;
 	@SuppressWarnings("unused")
 	private int _originZ;
-	@SuppressWarnings("unused")
-	private int _attackId;
+	private boolean _shiftPressed;
 
 	private static final String _C__0A_ATTACKREQUEST = "[C] 0A AttackRequest";
 
@@ -46,7 +46,7 @@ public class AttackRequest extends L2GameClientPacket
 		_originX = readD();
 		_originY = readD();
 		_originZ = readD();
-		_attackId = readC(); // 0 for simple click 1 for shift-click
+		_shiftPressed = readC() == 1;
 	}
 
 	@Override
@@ -95,7 +95,10 @@ public class AttackRequest extends L2GameClientPacket
 		{
 			if (target.getObjectId() != activeChar.getObjectId() && !activeChar.isInStoreMode() && activeChar.getActiveRequester() == null)
 			{
-				target.onForcedAttack(activeChar);
+				if (_shiftPressed && !activeChar.isGM() && target instanceof L2Character)
+					((L2Character) target).onForcedAttack(activeChar, true);
+				else
+					target.onForcedAttack(activeChar);
 			}
 			else
 			{

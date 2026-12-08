@@ -76,9 +76,12 @@ public class L2SiegeFlagInstance extends L2NpcInstance
     }
     
     @Override
-    public void onForcedAttack(L2PcInstance player)
+    public void onForcedAttack(L2PcInstance player, boolean fixed)
     {
-        onAction(player);
+        if (fixed)
+            onFixedAttack(player);
+        else
+            onAction(player);
     }
     
     @Override

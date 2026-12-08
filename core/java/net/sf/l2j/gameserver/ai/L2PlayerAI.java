@@ -31,6 +31,7 @@ import net.sf.l2j.gameserver.model.Location;
 import net.sf.l2j.gameserver.model.actor.instance.L2PcInstance;
 import net.sf.l2j.gameserver.model.actor.instance.L2StaticObjectInstance;
 import net.sf.l2j.gameserver.network.serverpackets.ActionFailed;
+import net.sf.l2j.gameserver.network.serverpackets.SystemMessage;
 
 public class L2PlayerAI extends L2CharacterAI
 {
@@ -285,13 +286,28 @@ public class L2PlayerAI extends L2CharacterAI
 			return;
 		}
 
+		final boolean fixed = Boolean.TRUE.equals(_intentionArg1);
+		if (fixed)
+			clientStopMoving(null);
+
 		// A bow shot clears the move data, which raises EVT_ARRIVED and would start a new follow mid-shot
 		if (_actor.isAttackingNow())
 		{
 			return;
 		}
 
-		if (maybeMoveToPawn(target, _actor.getPhysicalAttackRange()))
+		final int range = _actor.getPhysicalAttackRange();
+		if (fixed)
+		{
+			if (checkIfMoveToPawn(target, range))
+			{
+				setIntention(AI_INTENTION_IDLE);
+				_actor.sendPacket(new SystemMessage(SystemMessage.TARGET_TOO_FAR));
+				clientActionFailed();
+				return;
+			}
+		}
+		else if (maybeMoveToPawn(target, range))
 		{
 			return;
 		}

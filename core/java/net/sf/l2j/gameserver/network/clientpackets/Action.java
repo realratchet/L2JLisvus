@@ -121,14 +121,12 @@ public class Action extends L2GameClientPacket
 					obj.onAction(activeChar);
 					break;
 				case 1:
-					if ((obj instanceof L2Character) && ((L2Character) obj).isAlikeDead())
-					{
+					if (obj instanceof L2Character && ((L2Character) obj).isAlikeDead())
 						obj.onAction(activeChar);
-					}
+					else if (obj instanceof L2Character && obj == activeChar.getTarget() && !activeChar.isGM() && obj.isAutoAttackable(activeChar))
+						((L2Character) obj).onFixedAttack(activeChar);
 					else
-					{
 						obj.onActionShift(getClient());
-					}
 					break;
 				default:
 					// Invalid action detected (probably client cheating), log this

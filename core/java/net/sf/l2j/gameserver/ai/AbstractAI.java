@@ -286,7 +286,7 @@ abstract class AbstractAI implements Ctrl
 	@Override
 	public final void setIntention(CtrlIntention intention, Object arg0, Object arg1)
 	{
-		setIntention(intention, arg0, null, null);
+		setIntention(intention, arg0, intention == AI_INTENTION_ATTACK ? arg1 : null, null);
 	}
 	
 	/**
@@ -329,7 +329,10 @@ abstract class AbstractAI implements Ctrl
 				onIntentionRest();
 				break;
 			case AI_INTENTION_ATTACK:
-				onIntentionAttack((L2Character) arg0);
+				if (Boolean.TRUE.equals(arg1))
+					onIntentionAttack((L2Character) arg0, true);
+				else
+					onIntentionAttack((L2Character) arg0);
 				break;
 			case AI_INTENTION_CAST:
 				onIntentionCast((L2Skill) arg0, (L2Object) arg1, arg2 != null ? (int) arg2 : 0);
@@ -468,6 +471,11 @@ abstract class AbstractAI implements Ctrl
 	protected abstract void onIntentionRest();
 	
 	protected abstract void onIntentionAttack(L2Character target);
+
+	protected void onIntentionAttack(L2Character target, boolean fixed)
+	{
+		onIntentionAttack(target);
+	}
 	
 	protected abstract void onIntentionCast(L2Skill skill, L2Object target, int controlItemObjectId);
 	

@@ -5145,6 +5145,34 @@ public abstract class L2Character extends L2Object
 	@Override
 	public void onForcedAttack(L2PcInstance player)
 	{
+		onForcedAttack(player, false);
+	}
+
+	public void onFixedAttack(L2PcInstance player)
+	{
+		if (!canTarget(player))
+			return;
+
+		if (!isAutoAttackable(player)
+			|| (this instanceof L2PcInstance && ((L2PcInstance) this).getPrivateStoreType() != L2PcInstance.PrivateStoreType.NONE)
+			|| (this instanceof L2Summon && ((L2Summon) this).getOwner() == player))
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+
+		final int maxHeight = this instanceof L2SiegeFlagInstance || this instanceof L2ControlTowerInstance ? 100 : 400;
+		if ((this instanceof L2NpcInstance || this instanceof L2DoorInstance) && Math.abs(player.getZ() - getZ()) >= maxHeight)
+		{
+			player.sendPacket(ActionFailed.STATIC_PACKET);
+			return;
+		}
+
+		player.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, this, true);
+	}
+
+	public void onForcedAttack(L2PcInstance player, boolean fixed)
+	{
 		if (isInsidePeaceZone(player))
 		{
 			// If L2Character or target is in a peace zone, send a system message TARGET_IN_PEACEZONE a Server->Client packet ActionFailed
@@ -5187,7 +5215,7 @@ public abstract class L2Character extends L2Object
 		}
 		
 		// Notify AI with AI_INTENTION_ATTACK
-		player.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, this);
+		player.getAI().setIntention(CtrlIntention.AI_INTENTION_ATTACK, this, fixed ? Boolean.TRUE : null);
 	}
 	
 	/**

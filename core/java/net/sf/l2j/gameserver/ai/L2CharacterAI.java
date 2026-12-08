@@ -214,6 +214,12 @@ public class L2CharacterAI extends AbstractAI
 	@Override
 	protected void onIntentionAttack(L2Character target)
 	{
+		onIntentionAttack(target, false);
+	}
+
+	@Override
+	protected void onIntentionAttack(L2Character target, boolean fixed)
+	{
 		if (target == null)
 		{
 			clientActionFailed();
@@ -234,39 +240,20 @@ public class L2CharacterAI extends AbstractAI
 			return;
 		}
 
-		// Check if the Intention is already AI_INTENTION_ATTACK
-		if (getIntention() == AI_INTENTION_ATTACK)
+		final boolean attacking = getIntention() == AI_INTENTION_ATTACK;
+		final boolean changedMode = Boolean.TRUE.equals(_intentionArg1) != fixed;
+		if (attacking && getAttackTarget() == target && !changedMode)
 		{
-			// Check if the AI already targets the L2Character
-			if (getAttackTarget() != target)
-			{
-				// Set the AI attack target (change target)
-				setAttackTarget(target);
-
-				stopFollow();
-
-				// Launch the Think Event
-				notifyEvent(CtrlEvent.EVT_THINK, null);
-
-			}
-			else
-			{
-				clientActionFailed(); // else client freezes until cancel target
-			}
+			clientActionFailed();
+			return;
 		}
-		else
-		{
-			// Set the Intention of this AbstractAI to AI_INTENTION_ATTACK
-			changeIntention(AI_INTENTION_ATTACK, target, null);
 
-			// Set the AI attack target
-			setAttackTarget(target);
+		if (!attacking || changedMode || fixed)
+			changeIntention(AI_INTENTION_ATTACK, target, fixed ? Boolean.TRUE : null);
 
-			stopFollow();
-
-			// Launch the Think Event
-			notifyEvent(CtrlEvent.EVT_THINK, null);
-		}
+		setAttackTarget(target);
+		stopFollow();
+		notifyEvent(CtrlEvent.EVT_THINK, null);
 	}
 
 	/**
