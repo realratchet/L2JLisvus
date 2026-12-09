@@ -503,12 +503,12 @@ public abstract class L2Character extends L2Object
 	 */
 	public void broadcastStatusUpdate()
 	{
-		if (getStatus().getStatusListener().isEmpty())
+		if (!needHpUpdate(352))
 		{
 			return;
 		}
 		
-		if (!needHpUpdate(352))
+		if (getStatus().getStatusListener().isEmpty())
 		{
 			return;
 		}
