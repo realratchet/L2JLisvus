@@ -332,7 +332,7 @@ public class GeoData
 		{
 			iterations++;
 			
-			if (!pointIter.next())
+			if (!pointIter.nextCell())
 				break;
 			
 			int curX = pointIter.x();
@@ -398,7 +398,7 @@ public class GeoData
 			++ptIndex;
 		}
 		
-		if (iterations >= LinePointIterator.MAX_ITERATIONS)
+		if (iterations >= LinePointIterator.MAX_ITERATIONS || pointIter.x() != tGeoX || pointIter.y() != tGeoY || pointIter.z() != tz)
 		{
 			return false;
 		}

@@ -86,6 +86,23 @@ public final class LinePointIterator3D extends LinePointIterator
         return _first || _srcX != _dstX || _srcY != _dstY || _srcZ != _dstZ;
     }
     
+    public boolean nextCell()
+    {
+        if (!_first && _dz > _dx && _dz > _dy && hasNext())
+        {
+            // Skip Z samples that stay in the same geodata cell.
+            long skip = Math.abs((long) _dstZ - _srcZ) - 1;
+            if (_srcX != _dstX)
+                skip = Math.min(skip, (_dz - 1 - _error) / _dx);
+            if (_srcY != _dstY)
+                skip = Math.min(skip, (_dz - 1 - _error2) / _dy);
+            _srcZ += _sz * skip;
+            _error += _dx * skip;
+            _error2 += _dy * skip;
+        }
+        return next();
+    }
+
     /**
      * Advances to the next point in the line. Returns true if a valid point is available.
      * Includes an iteration limit to prevent freezes in large maps.
