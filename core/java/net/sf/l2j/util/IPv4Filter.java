@@ -32,6 +32,8 @@ public class IPv4Filter implements IAcceptFilter, Runnable
 	private final Map<InetAddress, Flood> _ipFloodMap;
 	
 	private static final long SLEEP_TIME = 5000;
+	private static final long BURST_TIME = 1000;
+	private static final long BLOCK_TIME = 300000;
 	
 	public IPv4Filter()
 	{
@@ -47,9 +49,9 @@ public class IPv4Filter implements IAcceptFilter, Runnable
 		
 		protected int tries;
 		
-		Flood()
+		Flood(long current)
 		{
-			lastAccess = System.currentTimeMillis();
+			lastAccess = current;
 			tries = 0;
 		}
 	}
@@ -58,47 +60,37 @@ public class IPv4Filter implements IAcceptFilter, Runnable
 	public boolean accept(InetAddress addr)
 	{
 		long current = System.currentTimeMillis();
-		Flood f;
 		
 		synchronized (_ipFloodMap)
 		{
-			f = _ipFloodMap.get(addr);
-		}
-		
-		if (f != null)
-		{
+			Flood f = _ipFloodMap.get(addr);
+			if (f == null)
+			{
+				_ipFloodMap.put(addr, new Flood(current));
+				return true;
+			}
+			
+			long elapsed = current - f.lastAccess;
 			if (f.tries == -1)
 			{
+				if (elapsed < BLOCK_TIME)
+					return false;
+				f.tries = 0;
+			}
+			else if (elapsed >= BURST_TIME)
+				f.tries = 0;
+			else if (f.tries >= 3)
+			{
+				f.tries = -1;
 				f.lastAccess = current;
 				return false;
 			}
-			
-			if ((f.lastAccess + 1000) > current)
-			{
-				f.lastAccess = current;
-				
-				if (f.tries >= 3)
-				{
-					f.tries = -1;
-					return false;
-				}
-				
-				f.tries++;
-			}
 			else
-			{
-				f.lastAccess = current;
-			}
+				f.tries++;
+
+			f.lastAccess = current;
+			return true;
 		}
-		else
-		{
-			synchronized (_ipFloodMap)
-			{
-				_ipFloodMap.put(addr, new Flood());
-			}
-		}
-		
-		return true;
 	}
 	
 	@Override
@@ -106,7 +98,7 @@ public class IPv4Filter implements IAcceptFilter, Runnable
 	{
 		while (true)
 		{
-			long reference = System.currentTimeMillis() - (1000 * 300);
+			long reference = System.currentTimeMillis() - BLOCK_TIME;
 			
 			synchronized (_ipFloodMap)
 			{
